@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation Builder - ArchiQuote</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Container -->
+        <div id="sidebar-container" class="sidebar-container">
+            <!-- Sidebar content will be loaded here -->
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">New Quotation</h1>
+                <div class="breadcrumbs">
+                    <span>Dashboard</span> / <span>Quotation Builder</span> / <span>New</span>
+                </div>
+            </header>
+
+            <div class="tabs-wrapper">
+                <div class="tabs-header">
+                    <button class="tab-btn active" onclick="switchTab('personal-info')">Personal Information</button>
+                    <button class="tab-btn" onclick="switchTab('scope-work')">Scope of Work</button>
+                </div>
+
+                <!-- Personal Information Tab -->
+                <div id="personal-info" class="tab-content active">
+                    <div class="personal-info-container">
+                        <!-- Left Side: Form -->
+                        <form class="form-section">
+                            <div class="form-grid">
+
+                                <!-- Ref & Date -->
+                                <div class="form-group">
+                                    <label class="form-label">Reference No.</label>
+                                    <input type="text" class="form-control" id="input-ref" placeholder="AH/2026/02/001"
+                                        value="AH/2026/02/001" oninput="updatePreview()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Date</label>
+                                    <input type="date" class="form-control" id="input-date" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Client Type Toggle -->
+                                <div class="full-width">
+                                    <label class="form-label" style="display:block; margin-bottom:0.5rem">Client
+                                        Type</label>
+                                    <div class="client-type-switch">
+                                        <div class="switch-option active" id="type-individual"
+                                            onclick="setClientType('individual'); updatePreviewLabels();">Individual
+                                        </div>
+                                        <div class="switch-option" id="type-company"
+                                            onclick="setClientType('company'); updatePreviewLabels();">
+                                            Company / Agreement</div>
+                                    </div>
+                                </div>
+
+                                <!-- Client Name / Company -->
+                                <div class="form-group">
+                                    <label class="form-label" id="client-label">Client Name</label>
+                                    <input type="text" class="form-control" id="input-client"
+                                        placeholder="Enter full name" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Father's Name / Rep -->
+                                <div class="form-group">
+                                    <label class="form-label" id="secondary-label">Father's Name</label>
+                                    <input type="text" class="form-control" id="input-father"
+                                        placeholder="Enter father's name" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Contacts -->
+                                <div class="form-group">
+                                    <label class="form-label">Mobile No.</label>
+                                    <input type="tel" class="form-control" id="input-mobile"
+                                        placeholder="+91 00000 00000" oninput="updatePreview()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email ID</label>
+                                    <input type="email" class="form-control" id="input-email"
+                                        placeholder="email@example.com" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Addresses -->
+                                <div class="form-group full-width">
+                                    <label class="form-label">Permanent Address</label>
+                                    <input type="text" class="form-control" id="input-perm-addr"
+                                        placeholder="Enter permanent address" oninput="updatePreview()">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label class="form-label">Site Address</label>
+                                    <input type="text" class="form-control" id="input-site-addr"
+                                        placeholder="Enter site location address" oninput="updatePreview()">
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label class="form-label">Subject</label>
+                                    <input type="text" class="form-control" id="input-subject"
+                                        placeholder="Re: Architectural Consultancy for..."
+                                        value="Quotation for Architectural Services" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Project -->
+                                <div class="form-group full-width">
+                                    <label class="form-label">Project</label>
+                                    <input type="text" class="form-control" id="input-project"
+                                        placeholder="Enter project name or details" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Scope of Work (Field) -->
+                                <div class="form-group full-width">
+                                    <label class="form-label">Scope of Work</label>
+                                    <input type="text" class="form-control" id="input-scope"
+                                        placeholder="Brief textual scope (e.g., Design Only)" oninput="updatePreview()">
+                                </div>
+
+                                <div class="full-width">
+                                    <button type="button" class="btn-primary" onclick="switchTab('scope-work')">Next:
+                                        Scope
+                                        of Work</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Right Side: Preview -->
+                        <div class="preview-section">
+                            <div class="preview-header">Preview</div>
+
+                            <!-- Using unique class names inspired by sandbox concept -->
+                            <div class="unique-preview-paper">
+                                <div class="unique-preview-header">
+                                    <div class="unique-logo-text">
+                                        <div style="display:flex; align-items:center; justify-content:flex-end;">
+                                            <img src="ahive-logo.png" alt="ArchitectsHive" class="unique-logo-img">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Info Groups -->
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Ref. No.:</div>
+                                    <div class="unique-value" id="prev-ref">AH/2026/02/001</div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Date:</div>
+                                    <div class="unique-value" id="prev-date"></div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label" id="prev-lbl-client">Client:</div>
+                                    <div class="unique-value" id="prev-client"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label" id="prev-lbl-father">Father’s Name:</div>
+                                    <div class="unique-value" id="prev-father"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Permanent Address:</div>
+                                    <div class="unique-value" id="prev-perm-addr"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Site Address:</div>
+                                    <div class="unique-value" id="prev-site-addr"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Mobile No.:</div>
+                                    <div class="unique-value" id="prev-mobile"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Email id:</div>
+                                    <div class="unique-value unique-email-link" id="prev-email"></div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Subject:</div>
+                                    <div class="unique-value" id="prev-subject">Quotation for Architectural Services
+                                    </div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Project:</div>
+                                    <div class="unique-value" id="prev-project"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Scope of Work:</div>
+                                    <div class="unique-value" id="prev-scope"></div>
+                                </div>
+
+                                <!-- Footer (Pushed to bottom by CSS margin-top: auto) -->
+                                <div class="unique-page-footer">
+                                    <div class="unique-footer-left">
+                                        P a g e | 1
+                                    </div>
+                                    <div class="unique-footer-right">
+                                        F-52, First Floor, Near Gurudwara, Madhu Vihar,<br>
+                                        I. P. Extension, Delhi-110092 Phone: 9958600397, 7503477154<br>
+                                        E-Mail: <a
+                                            href="mailto:contact@architectshive.com">contact@architectshive.com</a>
+                                        Website: <a href="https://www.architectshive.com"
+                                            target="_blank">www.architectshive.com</a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scope of Work Tab -->
+                <div id="scope-work" class="tab-content">
+                    <form class="form-section">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label class="form-label">Select Plan</label>
+                                <select class="form-control" id="plan-select">
+                                    <option value="">-- Select a Plan --</option>
+                                    <option value="architectural_plan_upto_500_sqft.php">Architectural Plan (Upto 500
+                                        sqft)</option>
+                                    <option value="architectural_plan_between_501_to_1000_sqft.php">Architectural Plan
+                                        (501 - 1000 sqft)</option>
+                                    <option value="architectural_plan_between_1001_to_1500_sqft.php">Architectural Plan
+                                        (1001 - 1500 sqft)</option>
+                                    <option value="architectural_plan_between_1501_to_2000_sqft.php">Architectural Plan
+                                        (1501 - 2000 sqft)</option>
+                                    <option value="architectural_plan_between_2001_to_2500_sqft.php">Architectural Plan
+                                        (2001 - 2500 sqft)</option>
+                                    <option value="architectural_plan_between_2501_to_3000_sqft.php">Architectural Plan
+                                        (2501 - 3000 sqft)</option>
+                                    <option value="architectural_plan_between_3001_to_3500_sqft.php">Architectural Plan
+                                        (3001 - 3500 sqft)</option>
+                                    <option value="architectural_plan_between_3501_to_4000_sqft.php">Architectural Plan
+                                        (3501 - 4000 sqft)</option>
+                                    <option value="architectural_plan_between_4001_to_4500_sqft.php">Architectural Plan
+                                        (4001 - 4500 sqft)</option>
+                                    <option value="architectural_plan_between_4501_to_5000_sqft.php">Architectural Plan
+                                        (4501 - 5000 sqft)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label class="form-label">Paste your plan link here</label>
+                                <input type="text" class="form-control" id="plan-link-input"
+                                    placeholder="Paste external plan URL">
+                            </div>
+
+                            <div class="full-width" style="display:flex; gap:10px;">
+                                <button type="button" class="btn-primary" onclick="switchTab('personal-info')"
+                                    style="background-color: transparent; color: var(--text-secondary); border: 1px solid var(--border-color);">Back</button>
+                                <!-- Future buttons will go here -->
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Plan Viewer & Summary -->
+                    <div id="plan-viewer-container"
+                        style="display:none; margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+                        <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Plan Configuration</h3>
+
+                        <!-- Iframe for the Plan File -->
+                        <div
+                            style="border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; height: 600px; position: relative;">
+                            <iframe id="plan-iframe" style="width: 100%; height: 100%; border: none;" src=""></iframe>
+                        </div>
+
+                        <!-- Quote Summary -->
+                        <div id="quote-summary-section"
+                            style="margin-top: 2rem; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+                            <h3
+                                style="margin-bottom: 1.5rem; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="lucide lucide-receipt">
+                                    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                                    <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                                    <path d="M12 17V7" />
+                                </svg>
+                                Quotation Summary
+                            </h3>
+
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--border-color);">
+                                        <th
+                                            style="text-align: left; padding: 10px; color: var(--text-secondary); width: 70%;">
+                                            Description</th>
+                                        <th style="text-align: right; padding: 10px; color: var(--text-secondary);">
+                                            Amount (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="summary-items">
+                                    <!-- Items will be injected here -->
+                                </tbody>
+                                <tfoot>
+                                    <tr style="border-top: 2px solid var(--border-color); font-weight: 700;">
+                                        <td style="padding: 15px 10px; text-align: right;">Total Estimate</td>
+                                        <td style="padding: 15px 10px; text-align: right; color: var(--primary-color); font-size: 1.1rem;"
+                                            id="summary-total">₹0.00</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+
+                            <div style="margin-top: 1.5rem; text-align: right;">
+                                <button type="button" class="btn-primary">Generate Final Quotation</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Load Sidebar
+        document.addEventListener('DOMContentLoaded', function () {
+            fetch('sidebar.html')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('sidebar-container').innerHTML = data;
+                })
+                .catch(error => {
+                    console.error('Error loading sidebar:', error);
+                    document.getElementById('sidebar-container').innerHTML = '<p>Error loading sidebar</p>';
+                });
+
+            // Set today's date
+            const dateInput = document.querySelector('input[type="date"]');
+            if (dateInput) {
+                dateInput.valueAsDate = new Date();
+            }
+        });
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            // Remove active class from all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Add active class to target
+            document.getElementById(tabId).classList.add('active');
+
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            // Find button that calls this function (approximate)
+            const btns = document.querySelectorAll('.tab-btn');
+            if (tabId === 'personal-info') btns[0].classList.add('active');
+            if (tabId === 'scope-work') btns[1].classList.add('active');
+        }
+
+        // Client Type Logic
+        function setClientType(type) {
+            const clientLabel = document.getElementById('client-label');
+            const secondaryLabel = document.getElementById('secondary-label');
+            const indBtn = document.getElementById('type-individual');
+            const comBtn = document.getElementById('type-company');
+
+            if (type === 'individual') {
+                clientLabel.textContent = "Client Name";
+                secondaryLabel.textContent = "Father's Name";
+                secondaryLabel.parentElement.style.display = 'flex'; // Ensure it's shown
+
+                indBtn.classList.add('active');
+                comBtn.classList.remove('active');
+            } else {
+                clientLabel.textContent = "Company Name";
+                // For company, maybe we don't need Father's Name, or we change it to "Representative"
+                secondaryLabel.textContent = "Authorized Representative";
+
+                comBtn.classList.add('active');
+                indBtn.classList.remove('active');
+            }
+        }
+
+        // Plan Selection Logic
+        const planSelect = document.getElementById('plan-select');
+        const planLinkInput = document.getElementById('plan-link-input');
+        const planContainer = document.getElementById('plan-viewer-container');
+        const planIframe = document.getElementById('plan-iframe');
+
+        // Store pre-selected options from URL to apply after iframe load
+        let pendingOptions = null;
+
+        planSelect.addEventListener('change', function () {
+            const selectedFile = this.value;
+            loadPlan(selectedFile);
+        });
+
+        planLinkInput.addEventListener('input', function () {
+            const urlString = this.value.trim();
+            if (!urlString) return;
+
+            try {
+                const url = new URL(urlString);
+                // Extract filename from path (e.g. .../plans/filename.php)
+                const pathParts = url.pathname.split('/');
+                const filename = pathParts[pathParts.length - 1]; // e.g., architectural_plan_upto_500_sqft.php or without .php
+
+                // Check if filename exists in dropdown (handle both with and without extension if needed)
+                // Our dropdown values have .php
+                let matchedValue = '';
+                for (let i = 0; i < planSelect.options.length; i++) {
+                    const optVal = planSelect.options[i].value;
+                    if (optVal === filename || optVal === filename + '.php') {
+                        matchedValue = optVal;
+                        break;
+                    }
+                }
+
+                if (matchedValue) {
+                    planSelect.value = matchedValue;
+
+                    // Capture params
+                    pendingOptions = {};
+                    url.searchParams.forEach((value, key) => {
+                        pendingOptions[key] = value;
+                    });
+
+                    // Trigger load
+                    loadPlan(matchedValue);
+                }
+            } catch (e) {
+                // Invalid URL, ignore
+                console.log('Invalid URL pasted');
+            }
+        });
+
+        function loadPlan(filename) {
+            if (filename) {
+                planContainer.style.display = 'block';
+                // Load iframe
+                planIframe.src = 'plans/' + filename;
+            } else {
+                planContainer.style.display = 'none';
+                planIframe.src = '';
+                document.getElementById('summary-items').innerHTML = '';
+                document.getElementById('summary-total').textContent = '₹0.00';
+            }
+        }
+
+        // Listen for Iframe Load
+        planIframe.onload = function () {
+            try {
+                const iframeDoc = planIframe.contentDocument || planIframe.contentWindow.document;
+
+                // Attach change listeners to all inputs in the iframe
+                // We initially wait a moment for any scripts in iframe to run
+                setTimeout(() => {
+                    attachIframeListeners(iframeDoc);
+
+                    // If we have pending options from a pasted URL, apply them now
+                    if (pendingOptions) {
+                        applyPendingOptions(iframeDoc, pendingOptions);
+                        pendingOptions = null; // Clear after applying
+                    }
+
+                    generateSummary(iframeDoc);
+                }, 500);
+
+            } catch (e) {
+                console.error('Cannot access iframe content (likely CORS or cross-origin restrictions if not on localhost)', e);
+            }
+        };
+
+        function applyPendingOptions(doc, options) {
+            // Options is object like { floor: "3", elevation: "Rear", vastu: "Scientific Vastu", ... }
+
+            for (const [key, value] of Object.entries(options)) {
+                // Handle multiple values (e.g. comma separated or repeated params if logic allowed, but URLSearchParams normally 1:1 or 1:many. The user example showed visits=20+Site+Visits)
+                // The URL example: floor=3&elevation=Rear&vastu=Scientific+Vastu
+
+                // Identify input type. 
+                // Radio buttons (floor, vastu, visits) usually have name="floor", value="3"
+                // Checkboxes (customization) might be customization[] or customization
+
+                // Special handling for values with spaces (URL decoded automatically by URLSearchParams)
+
+                // Try finding input by name and value
+                // Selector needs to handle value matching.
+
+                // 1. Exact match on value
+                let input = doc.querySelector(`input[name="${key}"][value="${value}"]`);
+
+                // 2. Contains match (if needed, e.g. customization=without-plumbing vs value="without-plumbing-electrical")
+                // User example: customization=without-plumbing-electrical
+
+                if (!input) {
+                    // Try finding by mapping if values differ (e.g. URL has 'without-plumbing' but value is different)
+                    // But assume URL params match value attributes for now based on typical form behavior
+
+                    // Try looking for input where value *contains* the param strings
+                    // If multiple items (comma separated in URL?) - User example doesn't show comma, but if it did:
+                    if (value.includes(',')) {
+                        const vals = value.split(',');
+                        vals.forEach(v => {
+                            const subInput = doc.querySelector(`input[name="${key}"][value="${v.trim()}"]`);
+                            if (subInput) {
+                                subInput.checked = true;
+                                subInput.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                        });
+                        continue;
+                    }
+                }
+
+                if (input) {
+                    input.checked = true;
+                    // Trigger change event so iframe internal logic (price update) runs
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                } else {
+                    // Log for debugging
+                    // console.log(`Could not find input for ${key}=${value}`);
+                }
+            }
+        }
+
+        function attachIframeListeners(iframeDoc) {
+            // Find inputs named floor, elevation, vastu, visits, customization AND Selects
+            const inputs = iframeDoc.querySelectorAll('input[type="radio"], input[type="checkbox"], select');
+            inputs.forEach(input => {
+                input.addEventListener('change', () => {
+                    // Give slight delay for iframe's own logic to update pricing if needed
+                    setTimeout(() => generateSummary(iframeDoc), 100);
+                });
+            });
+        }
+
+        function generateSummary(iframeDoc) {
+            const summaryTableBody = document.getElementById('summary-items');
+            summaryTableBody.innerHTML = '';
+
+            // Define Categories (Order matters for display)
+            const categories = {
+                'floor': { title: 'Floors', items: [] },
+                'elevation': { title: 'Elevation', items: [] },
+                'customization': { title: 'Customization', items: [] },
+                'vastu': { title: 'Vastu', items: [] },
+                'visits': { title: 'Site Visits', items: [] }
+            };
+
+            const checkedInputs = iframeDoc.querySelectorAll('input:checked');
+
+            // Store floor price temporarily
+            let floorPrice = '';
+
+            checkedInputs.forEach(input => {
+                const inputName = input.name;
+
+                // Handle 'floor' explicitly to capture price only
+                if (inputName === 'floor') {
+                    const container = input.closest('.option-label');
+                    if (container) {
+                        const priceEl = container.querySelector('.option-price');
+                        if (priceEl) floorPrice = priceEl.textContent.trim();
+                    }
+                    return;
+                }
+
+                // Only process known categories
+                if (categories[inputName]) {
+                    // Try finding closest container to extract text
+                    const container = input.closest('.option-label') || input.closest('.checkbox-item');
+
+                    if (container) {
+                        let name = '';
+                        let price = '';
+
+                        const nameEl = container.querySelector('.option-name, label');
+                        const priceEl = container.querySelector('.option-price');
+
+                        if (nameEl) name = nameEl.textContent.trim();
+                        if (priceEl) price = priceEl.textContent.trim();
+
+                        if (name) {
+                            categories[inputName].items.push({ name, price });
+                        }
+                    }
+                }
+            });
+
+            // --- Logic for Detailed Floors (Dropdowns) ---
+            const detailedFloors = iframeDoc.querySelectorAll('select[name^="detailed_floor_"]');
+            let selectedFloorNames = [];
+
+            detailedFloors.forEach(select => {
+                if (select.value && select.value !== '') {
+                    selectedFloorNames.push(select.value);
+                }
+            });
+
+            if (selectedFloorNames.length > 0) {
+                let combinedName = '';
+                if (selectedFloorNames.length === 1) {
+                    combinedName = selectedFloorNames[0];
+                } else if (selectedFloorNames.length === 2) {
+                    combinedName = selectedFloorNames.join(' & ');
+                } else {
+                    const last = selectedFloorNames.pop();
+                    combinedName = selectedFloorNames.join(', ') + ' & ' + last;
+                }
+
+                categories['floor'].items = [{ name: combinedName, price: floorPrice }];
+            } else {
+                // FALLBACK
+                const floorInput = iframeDoc.querySelector('input[name="floor"]:checked');
+                if (floorInput) {
+                    const floorMap = {
+                        'None': 'Ground Floor',
+                        '1': 'Ground & First Floor',
+                        '2': 'Ground, First & Second Floor',
+                        '3': 'Ground, First, Second & Third Floor',
+                        '4': 'Ground, First, Second, Third & Fourth Floor'
+                    };
+                    if (floorMap[floorInput.value]) {
+                        categories['floor'].items.push({ name: floorMap[floorInput.value], price: floorPrice });
+                    }
+                }
+            }
+
+
+            // Post-process Elevation to combine items
+            if (categories['elevation'].items.length > 0) {
+                const elevItems = categories['elevation'].items;
+                const names = elevItems.map(i => i.name);
+                let combinedName = '';
+
+                // Manual formatting: A, B and C
+                if (names.length === 1) {
+                    combinedName = names[0];
+                } else if (names.length === 2) {
+                    combinedName = names.join(' and ');
+                } else {
+                    combinedName = names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+                }
+
+                // Combine prices
+                let totalElevPrice = 0;
+                let hasPrice = false;
+
+                elevItems.forEach(i => {
+                    if (i.price) {
+                        // Extract number from price string e.g., "(+₹5,500.00)"
+                        const clean = i.price.replace(/[^\d.]/g, '');
+                        const val = parseFloat(clean);
+                        if (!isNaN(val)) {
+                            totalElevPrice += val;
+                            hasPrice = true;
+                        }
+                    }
+                });
+
+                let combinedPrice = '';
+                if (hasPrice && totalElevPrice > 0) {
+                    combinedPrice = '(+₹' + totalElevPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ')';
+                }
+                // Replace items with single combined item
+                categories['elevation'].items = [{ name: combinedName, price: combinedPrice }];
+            }
+
+            // Render Categories
+            for (const [key, category] of Object.entries(categories)) {
+
+                // Special Logic for Site Visits - Process this BEFORE checking category.items.length for rendering
+                if (key === 'visits') {
+                    // Get current plan file
+                    const currentPlanElement = document.getElementById('plan-select');
+                    const currentPlan = currentPlanElement ? currentPlanElement.value : '';
+                    let includedVisits = 0;
+
+                    // Define rules based on filename
+                    const group1 = [
+                        'architectural_plan_upto_500_sqft.php',
+                        'architectural_plan_between_501_to_1000_sqft.php',
+                        'architectural_plan_between_1001_to_1500_sqft.php',
+                        'architectural_plan_between_1501_to_2000_sqft.php',
+                        'architectural_plan_between_2001_to_2500_sqft.php'
+                    ];
+
+                    const group2 = [
+                        'architectural_plan_between_2501_to_3000_sqft.php',
+                        'architectural_plan_between_3001_to_3500_sqft.php'
+                    ];
+
+                    const group3 = [
+                        'architectural_plan_between_3501_to_4000_sqft.php',
+                        'architectural_plan_between_4001_to_4500_sqft.php',
+                        'architectural_plan_between_4501_to_5000_sqft.php'
+                    ];
+
+                    if (group1.includes(currentPlan)) includedVisits = 3;
+                    else if (group2.includes(currentPlan)) includedVisits = 5;
+                    else if (group3.includes(currentPlan)) includedVisits = 6;
+
+                    // If items is empty (user selected "None" or nothing selected yet), we must add the default entry
+                    if (category.items.length === 0) {
+                        // Only add if there are actual included visits for this plan
+                        if (includedVisits > 0) {
+                            category.items.push({
+                                name: `${includedVisits} Site Visits (Included)`,
+                                price: '' // Included means no extra price to show here usually, or "Included"
+                            });
+                        }
+                    } else {
+                        // Modify the item name if user selected additional visits
+                        category.items.forEach(item => {
+                            // First check if it's the "None" option (e.g. "None Site Visits")
+                            // We look for keyword "None" since the label is "None Site Visits"
+                            if (item.name.includes('None')) {
+                                item.name = `${includedVisits} Site Visits (Included)`;
+                            } else {
+                                // Extract number from "5 Site Visits" etc.
+                                // Be careful not to double-add if we re-run logic on already modified string
+                                if (!item.name.includes('Included')) {
+                                    const match = item.name.match(/\d+/);
+                                    if (match) {
+                                        const additional = parseInt(match[0]);
+                                        const total = includedVisits + additional;
+                                        item.name = `${total} Site Visits (${includedVisits} Included + ${additional} Additional)`;
+                                    }
+                                }
+                            }
+                        });
+                    }
+                }
+
+                // Now, check if there are items to render (after potential modification for 'visits')
+                if (category.items.length > 0) {
+                    // Category Header
+                    const headerRow = document.createElement('tr');
+                    const headerCell = document.createElement('td');
+                    headerCell.colSpan = 2;
+                    headerCell.style.padding = '15px 10px 5px 10px';
+                    headerCell.style.fontWeight = '700';
+                    headerCell.style.color = 'var(--text-primary)';
+                    headerCell.style.fontSize = '0.9rem';
+                    headerCell.style.textTransform = 'uppercase';
+                    headerCell.style.letterSpacing = '0.5px';
+                    headerCell.style.borderBottom = '1px solid var(--border-color)';
+                    headerCell.style.backgroundColor = '#f8fafc'; // Light grey bg for header
+                    headerCell.textContent = category.title;
+                    headerRow.appendChild(headerCell);
+                    summaryTableBody.appendChild(headerRow);
+
+                    // Category Items
+                    category.items.forEach(item => {
+                        const row = document.createElement('tr');
+                        row.style.borderBottom = '1px solid #f1f5f9';
+
+                        const nameCell = document.createElement('td');
+                        nameCell.style.padding = '8px 10px 8px 25px'; // Indented
+                        nameCell.style.color = 'var(--text-secondary)';
+                        nameCell.textContent = item.name;
+
+                        const priceCell = document.createElement('td');
+                        priceCell.style.padding = '8px 10px';
+                        priceCell.style.textAlign = 'right';
+                        priceCell.style.fontSize = '0.9rem';
+                        priceCell.style.whiteSpace = 'nowrap';
+                        priceCell.textContent = item.price;
+
+                        row.appendChild(nameCell);
+                        row.appendChild(priceCell);
+                        summaryTableBody.appendChild(row);
+                    });
+                }
+            }
+
+            // Get Final Total from Iframe
+            const totalEl = iframeDoc.getElementById('dynamicPrice');
+            if (totalEl) {
+                document.getElementById('summary-total').textContent = totalEl.textContent;
+            }
+        }
+
+
+        // ================= PREVIEW LOGIC =================
+        function updatePreview() {
+            // Mapping fields
+            const ref = document.getElementById('input-ref');
+            if (ref) document.getElementById('prev-ref').textContent = ref.value;
+
+            // Date formatting
+            const dateInput = document.getElementById('input-date');
+            if (dateInput && dateInput.value) {
+                const d = new Date(dateInput.value);
+                const day = d.getDate();
+                const month = d.toLocaleString('default', { month: 'long' });
+                const year = d.getFullYear();
+
+                let suffix = 'th';
+                if (day === 1 || day === 21 || day === 31) suffix = 'st';
+                else if (day === 2 || day === 22) suffix = 'nd';
+                else if (day === 3 || day === 23) suffix = 'rd';
+
+                const dayStr = day < 10 ? '0' + day : day;
+
+                document.getElementById('prev-date').textContent = `${dayStr}${suffix} ${month}, ${year}`;
+            } else {
+                document.getElementById('prev-date').textContent = '';
+            }
+
+            if (document.getElementById('input-client')) document.getElementById('prev-client').textContent = document.getElementById('input-client').value;
+            if (document.getElementById('input-father')) document.getElementById('prev-father').textContent = document.getElementById('input-father').value;
+            if (document.getElementById('input-mobile')) document.getElementById('prev-mobile').textContent = document.getElementById('input-mobile').value;
+            if (document.getElementById('input-email')) document.getElementById('prev-email').textContent = document.getElementById('input-email').value;
+            if (document.getElementById('input-perm-addr')) document.getElementById('prev-perm-addr').textContent = document.getElementById('input-perm-addr').value;
+            if (document.getElementById('input-site-addr')) document.getElementById('prev-site-addr').textContent = document.getElementById('input-site-addr').value;
+
+            if (document.getElementById('input-subject')) {
+                const subj = document.getElementById('input-subject').value;
+                document.getElementById('prev-subject').textContent = subj ? subj : 'Quotation for Architectural Services';
+            }
+
+            if (document.getElementById('input-project')) document.getElementById('prev-project').textContent = document.getElementById('input-project').value;
+            if (document.getElementById('input-scope')) document.getElementById('prev-scope').textContent = document.getElementById('input-scope').value;
+        }
+
+        function updatePreviewLabels() {
+            const indBtn = document.getElementById('type-individual');
+            if (!indBtn) return;
+
+            // Check which is active. 
+            // Note: setClientType toggles classes. Since we call this AFTER setClientType in onclick, we can trust the class.
+            const isIndividual = indBtn.classList.contains('active');
+
+            if (isIndividual) {
+                document.getElementById('prev-lbl-client').textContent = 'Client:';
+                document.getElementById('prev-lbl-father').textContent = "Father’s Name:";
+            } else {
+                document.getElementById('prev-lbl-client').textContent = 'Company Name:';
+                document.getElementById('prev-lbl-father').textContent = "Auth. Representative:";
+            }
+        }
+
+        // Initialize
+        (function () {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('input-date');
+            if (dateInput) {
+                dateInput.value = today;
+                updatePreview();
+            }
+        })();
+    </script>
+</body>
+
+</html>

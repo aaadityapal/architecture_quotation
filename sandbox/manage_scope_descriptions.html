@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Work Scope Descriptions</title>
+
+    <!-- Quill Rich Text Editor -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+            font-size: 0.95rem;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        select,
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        select:focus,
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .toggle-container {
+            display: flex;
+            gap: 10px;
+            background: #e9ecef;
+            padding: 5px;
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .toggle-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .description-items {
+            margin-top: 20px;
+        }
+
+        .quill-wrapper {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .quill-editor {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .quill-editor:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .quill-editor .ql-toolbar {
+            border: none;
+            border-bottom: 2px solid #e9ecef;
+            background: #f8f9fa;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .quill-editor .ql-container {
+            border: none;
+            font-size: 1rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .quill-editor .ql-editor {
+            min-height: 80px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .quill-editor .ql-editor.ql-blank::before {
+            color: #adb5bd;
+            font-style: normal;
+        }
+
+        .description-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .description-item input {
+            flex: 1;
+        }
+
+        .description-item .item-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #653a8b 100%);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: flex-end;
+        }
+
+        .saved-scopes {
+            margin-top: 40px;
+        }
+
+        .saved-scopes h2 {
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 2px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .filter-section label {
+            margin: 0;
+            font-weight: 600;
+            color: #495057;
+            white-space: nowrap;
+        }
+
+        .filter-section select {
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .scope-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .scope-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .scope-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .scope-card-header h3 {
+            margin: 0;
+            color: #667eea;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .service-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .service-badge.interior {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .service-badge.construction {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .scope-card-header .price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .scope-card-body ol {
+            padding-left: 20px;
+            color: #495057;
+            line-height: 1.8;
+        }
+
+        .scope-card-body li {
+            margin-bottom: 8px;
+        }
+
+        .scope-card-body li strong {
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .scope-card-body li em {
+            font-style: italic;
+        }
+
+        .scope-card-body li u {
+            text-decoration: underline;
+        }
+
+        .scope-option {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .scope-option:last-child {
+            margin-bottom: 0;
+        }
+
+        .option-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .option-label {
+            font-size: 1.1rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .option-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .scope-option ul.description-list {
+            padding-left: 0;
+            list-style: none;
+            color: #495057;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .scope-option li {
+            margin-bottom: 8px;
+        }
+
+        .scope-option li strong {
+            font-weight: 700;
+            color: #212529;
+        }
+
+        .scope-option li em {
+            font-style: italic;
+        }
+
+        .scope-option li u {
+            text-decoration: underline;
+        }
+
+        .option-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .scope-card-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-section select {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Work Scope Description Manager</h1>
+            <p>Create detailed work scope descriptions with multiple items and pricing</p>
+        </div>
+
+        <div class="content">
+            <div id="alertContainer"></div>
+
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px; color: #495057;">Create New Work Scope Description</h2>
+
+                <div class="form-group">
+                    <label>Service Type <span class="required">*</span></label>
+                    <div class="toggle-container">
+                        <button type="button" class="toggle-btn active" id="interiorBtn"
+                            onclick="setServiceType('Interior')">
+                            🏠 Interior
+                        </button>
+                        <button type="button" class="toggle-btn" id="constructionBtn"
+                            onclick="setServiceType('Construction')">
+                            🏗️ Construction
+                        </button>
+                    </div>
+                    <input type="hidden" id="serviceType" value="Interior">
+                </div>
+
+                <div class="form-group">
+                    <label for="heading">Heading <span class="required">*</span></label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <select id="heading" required onchange="handleHeadingChange()" style="flex: 1;">
+                            <option value="">Select Heading</option>
+                            <option value="Brickwork">Brickwork</option>
+                            <option value="Carpentry">Carpentry</option>
+                            <option value="Electrical Work">Electrical Work</option>
+                            <option value="Epoxy Grouting">Epoxy Grouting</option>
+                            <option value="Excavation Work">Excavation Work</option>
+                            <option value="False Ceiling">False Ceiling</option>
+                            <option value="Flooring">Flooring</option>
+                            <option value="Foundation Work">Foundation Work</option>
+                            <option value="Painting">Painting</option>
+                            <option value="Plastering">Plastering</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="RCC Work">RCC Work</option>
+                            <option value="Tile For Flooring (Excluding Bathroom tile)">Tile For Flooring (Excluding
+                                Bathroom tile)</option>
+                            <option value="Tiling">Tiling</option>
+                            <option value="Waterproofing">Waterproofing</option>
+                            <option value="Custom Work Scope">Custom Work Scope</option>
+                        </select>
+                        <input type="text" id="customHeading" placeholder="Enter custom heading"
+                            style="flex: 1; display: none;" required>
+                        <button type="button" id="backToDropdown" class="btn btn-secondary"
+                            onclick="backToHeadingDropdown()" style="display: none;">
+                            ← Back
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Price & Unit <span class="required">*</span></label>
+                    <div style="display: flex; gap: 10px;">
+                        <div style="flex: 1;">
+                            <input type="number" id="pricePerSqFt" step="0.01" min="0" placeholder="Enter Price"
+                                required>
+                        </div>
+                        <div style="flex: 1;">
+                            <select id="unit" required>
+                                <option value="">Select Unit</option>
+                                <option value="Sq.Ft">Sq.Ft</option>
+                                <option value="Rft">Rft</option>
+                                <option value="Cft">Cft</option>
+                                <option value="Nos">Nos</option>
+                                <option value="Kg">Kg</option>
+                                <option value="Ton">Ton</option>
+                                <option value="Ltr">Ltr</option>
+                                <option value="Bag">Bag</option>
+                                <option value="Cum">Cum</option>
+                                <option value="Sqm">Sqm</option>
+                                <option value="Rm">Rm</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description Items <span class="required">*</span></label>
+                    <div class="description-items" id="descriptionItems">
+                        <div class="description-item" data-item-id="1">
+                            <span class="item-number">1</span>
+                            <div class="quill-wrapper">
+                                <div class="quill-editor" id="editor-1"></div>
+                            </div>
+                            <button type="button" class="btn btn-danger"
+                                onclick="removeDescriptionItem(this)">✕</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-add" onclick="addDescriptionItem()">+ Add Item</button>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                    <button type="button" class="btn btn-success" onclick="saveWorkScope()">💾 Save Work Scope</button>
+                </div>
+            </div>
+
+            <div class="saved-scopes">
+                <h2>Saved Work Scope Descriptions</h2>
+
+                <div class="filter-section">
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap; align-items: center; width: 100%;">
+                        <div style="flex: 1; min-width: 250px;">
+                            <label for="filterServiceType" style="display: block; margin-bottom: 8px;">Filter by Service
+                                Type:</label>
+                            <select id="filterServiceType" onchange="filterScopes()">
+                                <option value="">All Types</option>
+                                <option value="Interior">🏠 Interior</option>
+                                <option value="Construction">🏗️ Construction</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1; min-width: 250px;">
+                            <label for="filterHeading" style="display: block; margin-bottom: 8px;">Filter by
+                                Heading:</label>
+                            <select id="filterHeading" onchange="filterScopes()">
+                                <option value="">All Headings</option>
+                                <option value="Brickwork">Brickwork</option>
+                                <option value="Carpentry">Carpentry</option>
+                                <option value="Electrical Work">Electrical Work</option>
+                                <option value="Epoxy Grouting">Epoxy Grouting</option>
+                                <option value="Excavation Work">Excavation Work</option>
+                                <option value="False Ceiling">False Ceiling</option>
+                                <option value="Flooring">Flooring</option>
+                                <option value="Foundation Work">Foundation Work</option>
+                                <option value="Painting">Painting</option>
+                                <option value="Plastering">Plastering</option>
+                                <option value="Plumbing">Plumbing</option>
+                                <option value="RCC Work">RCC Work</option>
+                                <option value="Tile For Flooring (Excluding Bathroom tile)">Tile For Flooring (Excluding
+                                    Bathroom tile)</option>
+                                <option value="Tiling">Tiling</option>
+                                <option value="Waterproofing">Waterproofing</option>
+                                <option value="Custom Work Scope">Custom Work Scope</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="savedScopesContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading saved work scopes...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let descriptionItemCount = 1;
+        let quillEditors = {};
+        let allScopes = []; // Store all scopes for filtering
+
+        // Filter scopes by heading
+        function filterScopes() {
+            const filterServiceType = document.getElementById('filterServiceType').value;
+            const filterHeading = document.getElementById('filterHeading').value;
+            const container = document.getElementById('savedScopesContainer');
+
+            if (allScopes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 40px;">No saved work scopes yet. Create your first one above!</p>';
+                return;
+            }
+
+            // Filter scopes based on selected service type and heading
+            let filteredScopes = allScopes;
+
+            if (filterServiceType) {
+                filteredScopes = filteredScopes.filter(scope => scope.service_type === filterServiceType);
+            }
+
+            if (filterHeading) {
+                filteredScopes = filteredScopes.filter(scope => scope.heading === filterHeading);
+            }
+
+            if (filteredScopes.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 40px;">No work scopes found matching the selected filters.</p>';
+                return;
+            }
+
+            // Group scopes by heading
+            const groupedScopes = {};
+            filteredScopes.forEach(scope => {
+                if (!groupedScopes[scope.heading]) {
+                    groupedScopes[scope.heading] = [];
+                }
+                groupedScopes[scope.heading].push(scope);
+            });
+
+            // Display grouped scopes
+            container.innerHTML = '';
+            Object.keys(groupedScopes).forEach(heading => {
+                const scopeGroup = groupedScopes[heading];
+                const groupCard = createGroupedScopeCard(heading, scopeGroup);
+                container.appendChild(groupCard);
+            });
+        }
+
+        // Handle heading dropdown change
+        function handleHeadingChange() {
+            const headingSelect = document.getElementById('heading');
+            const customHeadingInput = document.getElementById('customHeading');
+            const backButton = document.getElementById('backToDropdown');
+
+            if (headingSelect.value === 'Custom Work Scope') {
+                // Hide dropdown, show text input and back button
+                headingSelect.style.display = 'none';
+                customHeadingInput.style.display = 'block';
+                backButton.style.display = 'block';
+                customHeadingInput.focus();
+            }
+        }
+
+        // Back to heading dropdown
+        function backToHeadingDropdown() {
+            const headingSelect = document.getElementById('heading');
+            const customHeadingInput = document.getElementById('customHeading');
+            const backButton = document.getElementById('backToDropdown');
+
+            // Show dropdown, hide text input and back button
+            headingSelect.style.display = 'block';
+            customHeadingInput.style.display = 'none';
+            backButton.style.display = 'none';
+
+            // Reset dropdown to default
+            headingSelect.value = '';
+            customHeadingInput.value = '';
+        }
+
+        // Set service type
+        function setServiceType(type) {
+            document.getElementById('serviceType').value = type;
+
+            // Update button states
+            const interiorBtn = document.getElementById('interiorBtn');
+            const constructionBtn = document.getElementById('constructionBtn');
+
+            if (type === 'Interior') {
+                interiorBtn.classList.add('active');
+                constructionBtn.classList.remove('active');
+            } else {
+                constructionBtn.classList.add('active');
+                interiorBtn.classList.remove('active');
+            }
+        }
+
+        // Initialize Quill editor for an item
+        function initializeQuillEditor(itemId) {
+            const editorId = `editor-${itemId}`;
+            const editorElement = document.getElementById(editorId);
+
+            if (editorElement && !quillEditors[itemId]) {
+                quillEditors[itemId] = new Quill(`#${editorId}`, {
+                    theme: 'snow',
+                    placeholder: 'Enter description item (you can use bold, italic, etc.)',
+                    modules: {
+                        toolbar: [
+                            ['bold', 'italic', 'underline'],
+                            [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                            ['clean']
+                        ]
+                    }
+                });
+            }
+        }
+
+        // Add new description item
+        function addDescriptionItem() {
+            descriptionItemCount++;
+            const container = document.getElementById('descriptionItems');
+            const newItem = document.createElement('div');
+            newItem.className = 'description-item';
+            newItem.setAttribute('data-item-id', descriptionItemCount);
+            newItem.innerHTML = `
+                <span class="item-number">${descriptionItemCount}</span>
+                <div class="quill-wrapper">
+                    <div class="quill-editor" id="editor-${descriptionItemCount}"></div>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="removeDescriptionItem(this)">✕</button>
+            `;
+            container.appendChild(newItem);
+
+            // Initialize Quill for the new editor
+            setTimeout(() => {
+                initializeQuillEditor(descriptionItemCount);
+            }, 100);
+        }
+
+        // Remove description item
+        function removeDescriptionItem(button) {
+            const items = document.querySelectorAll('.description-item');
+            if (items.length > 1) {
+                const item = button.closest('.description-item');
+                const itemId = item.getAttribute('data-item-id');
+
+                // Remove Quill instance
+                if (quillEditors[itemId]) {
+                    delete quillEditors[itemId];
+                }
+
+                item.remove();
+                renumberItems();
+            } else {
+                showAlert('At least one description item is required', 'error');
+            }
+        }
+
+        // Renumber items after deletion
+        function renumberItems() {
+            const items = document.querySelectorAll('.description-item');
+            items.forEach((item, index) => {
+                item.querySelector('.item-number').textContent = index + 1;
+                // Update data-item-id for consistency, though not strictly necessary for Quill management
+                item.setAttribute('data-item-id', index + 1);
+            });
+            descriptionItemCount = items.length;
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('heading').value = '';
+            document.getElementById('pricePerSqFt').value = '';
+            document.getElementById('unit').value = '';
+
+            // Clear all Quill editors
+            Object.keys(quillEditors).forEach(key => {
+                delete quillEditors[key];
+            });
+
+            document.getElementById('descriptionItems').innerHTML = `
+                <div class="description-item" data-item-id="1">
+                    <span class="item-number">1</span>
+                    <div class="quill-wrapper">
+                        <div class="quill-editor" id="editor-1"></div>
+                    </div>
+                    <button type="button" class="btn btn-danger" onclick="removeDescriptionItem(this)">✕</button>
+                </div>
+            `;
+            descriptionItemCount = 1;
+
+            // Reset button to save mode (in case it was in update mode)
+            const saveButton = document.querySelector('.btn-success');
+            saveButton.textContent = '💾 Save Work Scope';
+            saveButton.onclick = saveWorkScope;
+
+            // Reinitialize first editor
+            setTimeout(() => {
+                initializeQuillEditor(1);
+            }, 100);
+        }
+
+        // Save work scope
+        async function saveWorkScope() {
+            const headingSelect = document.getElementById('heading');
+            const customHeadingInput = document.getElementById('customHeading');
+
+            // Get heading from either dropdown or custom input
+            const heading = customHeadingInput.style.display === 'none'
+                ? headingSelect.value
+                : customHeadingInput.value.trim();
+
+            const pricePerSqFt = document.getElementById('pricePerSqFt').value;
+            const unit = document.getElementById('unit').value;
+
+            // Validation
+            if (!heading) {
+                showAlert('Please select a heading', 'error');
+                return;
+            }
+
+            if (!pricePerSqFt || parseFloat(pricePerSqFt) <= 0) {
+                showAlert('Please enter a valid price', 'error');
+                return;
+            }
+
+            if (!unit) {
+                showAlert('Please select a unit', 'error');
+                return;
+            }
+
+            const descriptions = [];
+            let hasEmptyDescription = false;
+
+            // Get content from all Quill editors
+            // Sort keys to ensure descriptions are in order of appearance
+            const sortedItemIds = Object.keys(quillEditors).sort((a, b) => parseInt(a) - parseInt(b));
+
+            for (const itemId of sortedItemIds) {
+                const editor = quillEditors[itemId];
+                if (editor) {
+                    const html = editor.root.innerHTML;
+                    const text = editor.getText().trim(); // Get plain text to check for emptiness
+
+                    // Check if the editor content is effectively empty (only <p><br></p> or similar)
+                    if (!text || text.length === 0 || html === '<p><br></p>') {
+                        hasEmptyDescription = true;
+                        break; // Stop on first empty description
+                    } else {
+                        descriptions.push(html);
+                    }
+                }
+            }
+
+            if (hasEmptyDescription) {
+                showAlert('Please fill in all description items', 'error');
+                return;
+            }
+
+            if (descriptions.length === 0) {
+                showAlert('Please add at least one description item', 'error');
+                return;
+            }
+
+            // Prepare data
+            const data = {
+                service_type: document.getElementById('serviceType').value,
+                heading: heading,
+                price_per_sqft: parseFloat(pricePerSqFt),
+                unit: unit,
+                descriptions: descriptions
+            };
+
+            try {
+                const response = await fetch('api/save_scope_description.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Work scope description saved successfully!', 'success');
+                    resetForm();
+                    loadSavedScopes();
+                } else {
+                    showAlert(result.message || 'Failed to save work scope description', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('An error occurred while saving', 'error');
+            }
+        }
+
+        // Load saved scopes
+        async function loadSavedScopes() {
+            const container = document.getElementById('savedScopesContainer');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading saved work scopes...</p></div>';
+
+            try {
+                const response = await fetch('api/get_scope_descriptions.php');
+                const result = await response.json();
+
+                if (result.success && result.data.length > 0) {
+                    allScopes = result.data; // Store all scopes globally
+
+                    // Reset filter dropdowns
+                    document.getElementById('filterServiceType').value = '';
+                    document.getElementById('filterHeading').value = '';
+
+                    // Update heading dropdown with unique headings
+                    updateHeadingDropdown();
+
+                    // Group scopes by heading
+                    const groupedScopes = {};
+                    allScopes.forEach(scope => {
+                        if (!groupedScopes[scope.heading]) {
+                            groupedScopes[scope.heading] = [];
+                        }
+                        groupedScopes[scope.heading].push(scope);
+                    });
+
+                    // Display grouped scopes
+                    container.innerHTML = '';
+                    Object.keys(groupedScopes).forEach(heading => {
+                        const scopeGroup = groupedScopes[heading];
+                        const groupCard = createGroupedScopeCard(heading, scopeGroup);
+                        container.appendChild(groupCard);
+                    });
+                } else {
+                    allScopes = [];
+                    container.innerHTML = '<p style="text-align: center; color: #6c757d; padding: 40px;">No saved work scopes yet. Create your first one above!</p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                allScopes = [];
+                container.innerHTML = '<p style="text-align: center; color: #dc3545; padding: 40px;">Error loading work scopes</p>';
+            }
+        }
+
+        // Update heading dropdown with unique headings from saved scopes
+        function updateHeadingDropdown() {
+            const headingSelect = document.getElementById('heading');
+            const filterSelect = document.getElementById('filterHeading');
+
+            // Default headings
+            const defaultHeadings = [
+                'Brickwork',
+                'Carpentry',
+                'Electrical Work',
+                'Epoxy Grouting',
+                'Excavation Work',
+                'False Ceiling',
+                'Flooring',
+                'Foundation Work',
+                'Painting',
+                'Plastering',
+                'Plumbing',
+                'RCC Work',
+                'Tile For Flooring (Excluding Bathroom tile)',
+                'Tiling',
+                'Waterproofing'
+            ];
+
+            // Get unique headings from saved scopes
+            const uniqueHeadings = new Set(defaultHeadings);
+            allScopes.forEach(scope => {
+                uniqueHeadings.add(scope.heading);
+            });
+
+            // Convert to array and sort alphabetically
+            const sortedHeadings = Array.from(uniqueHeadings).sort();
+
+            // Update main heading dropdown
+            const currentValue = headingSelect.value;
+            headingSelect.innerHTML = '<option value="">Select Heading</option>';
+            sortedHeadings.forEach(heading => {
+                const option = document.createElement('option');
+                option.value = heading;
+                option.textContent = heading;
+                headingSelect.appendChild(option);
+            });
+            // Add Custom Work Scope at the end
+            const customOption = document.createElement('option');
+            customOption.value = 'Custom Work Scope';
+            customOption.textContent = 'Custom Work Scope';
+            headingSelect.appendChild(customOption);
+
+            // Restore previous value if it exists
+            if (currentValue && currentValue !== 'Custom Work Scope') {
+                headingSelect.value = currentValue;
+            }
+
+            // Update filter dropdown
+            filterSelect.innerHTML = '<option value="">All Headings</option>';
+            sortedHeadings.forEach(heading => {
+                const option = document.createElement('option');
+                option.value = heading;
+                option.textContent = heading;
+                filterSelect.appendChild(option);
+            });
+            // Add Custom Work Scope to filter as well
+            const filterCustomOption = document.createElement('option');
+            filterCustomOption.value = 'Custom Work Scope';
+            filterCustomOption.textContent = 'Custom Work Scope';
+            filterSelect.appendChild(filterCustomOption);
+        }
+
+        // Create grouped scope card element (multiple options under same heading)
+        function createGroupedScopeCard(heading, scopeGroup) {
+            const card = document.createElement('div');
+            card.className = 'scope-card';
+
+            let optionsHtml = '';
+
+            scopeGroup.forEach((scope, index) => {
+                const descriptions = JSON.parse(scope.descriptions);
+                const descriptionList = descriptions.map(desc => `<li>${desc}</li>`).join('');
+                const optionNumber = scopeGroup.length > 1 ? index + 1 : '';
+                const optionLabel = scopeGroup.length > 1 ? `<strong>Option ${optionNumber}:</strong>` : '';
+
+                optionsHtml += `
+                    <div class="scope-option">
+                        <div class="option-header">
+                            ${optionLabel ? `<span class="option-label">${optionLabel}</span>` : ''}
+                            <span class="option-price">₹${parseFloat(scope.price_per_sqft).toFixed(2)}/${scope.unit || 'Sq.Ft'}</span>
+                        </div>
+                        <ul class="description-list">${descriptionList}</ul>
+                        <div class="option-actions">
+                            <button class="btn btn-primary btn-sm" onclick="editScope(${scope.id})">✏️ Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteScope(${scope.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Get service type from first scope (all in group have same heading, may have different service types)
+            const serviceType = scopeGroup[0].service_type || 'Interior';
+            const serviceIcon = serviceType === 'Interior' ? '🏠' : '🏗️';
+            const serviceBadgeClass = serviceType === 'Interior' ? 'interior' : 'construction';
+
+            card.innerHTML = `
+                <div class="scope-card-header">
+                    <h3>
+                        ${heading}
+                        <span class="service-badge ${serviceBadgeClass}">${serviceIcon} ${serviceType}</span>
+                    </h3>
+                </div>
+                <div class="scope-card-body">
+                    ${optionsHtml}
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Edit scope
+        async function editScope(id) {
+            try {
+                const response = await fetch(`api/get_scope_description.php?id=${id}`);
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    const scope = result.data;
+
+                    // Scroll to form
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                    // Clear existing editors
+                    Object.keys(quillEditors).forEach(key => {
+                        delete quillEditors[key];
+                    });
+
+                    // Set service type
+                    if (scope.service_type) {
+                        setServiceType(scope.service_type);
+                    }
+
+                    // Set heading and price
+                    document.getElementById('heading').value = scope.heading;
+                    document.getElementById('pricePerSqFt').value = scope.price_per_sqft;
+                    document.getElementById('unit').value = scope.unit || 'Sq.Ft';
+
+                    // Parse descriptions
+                    const descriptions = JSON.parse(scope.descriptions);
+
+                    // Clear and rebuild description items
+                    const container = document.getElementById('descriptionItems');
+                    container.innerHTML = '';
+
+                    descriptions.forEach((desc, index) => {
+                        const itemId = index + 1;
+                        const newItem = document.createElement('div');
+                        newItem.className = 'description-item';
+                        newItem.setAttribute('data-item-id', itemId);
+                        newItem.innerHTML = `
+                            <span class="item-number">${itemId}</span>
+                            <div class="quill-wrapper">
+                                <div class="quill-editor" id="editor-${itemId}"></div>
+                            </div>
+                            <button type="button" class="btn btn-danger" onclick="removeDescriptionItem(this)">✕</button>
+                        `;
+                        container.appendChild(newItem);
+                    });
+
+                    // Initialize Quill editors and set content
+                    setTimeout(() => {
+                        descriptions.forEach((desc, index) => {
+                            const itemId = index + 1;
+                            initializeQuillEditor(itemId);
+                            if (quillEditors[itemId]) {
+                                quillEditors[itemId].root.innerHTML = desc;
+                            }
+                        });
+                    }, 100);
+
+                    descriptionItemCount = descriptions.length;
+
+                    // Change save button to update mode
+                    const saveButton = document.querySelector('.btn-success');
+                    saveButton.textContent = '💾 Update Work Scope';
+                    saveButton.onclick = () => updateWorkScope(id);
+
+                    showAlert('Loaded for editing. Make your changes and click Update.', 'success');
+                } else {
+                    showAlert(result.message || 'Failed to load work scope for editing', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('An error occurred while loading', 'error');
+            }
+        }
+
+        // Update work scope
+        async function updateWorkScope(id) {
+            const headingSelect = document.getElementById('heading');
+            const customHeadingInput = document.getElementById('customHeading');
+
+            // Get heading from either dropdown or custom input
+            const heading = customHeadingInput.style.display === 'none'
+                ? headingSelect.value
+                : customHeadingInput.value.trim();
+
+            const pricePerSqFt = document.getElementById('pricePerSqFt').value;
+            const unit = document.getElementById('unit').value;
+
+            // Validation
+            if (!heading) {
+                showAlert('Please select a heading', 'error');
+                return;
+            }
+
+            if (!pricePerSqFt || parseFloat(pricePerSqFt) <= 0) {
+                showAlert('Please enter a valid price', 'error');
+                return;
+            }
+
+            if (!unit) {
+                showAlert('Please select a unit', 'error');
+                return;
+            }
+
+            const descriptions = [];
+            let hasEmptyDescription = false;
+
+            // Get content from all Quill editors
+            const sortedItemIds = Object.keys(quillEditors).sort((a, b) => parseInt(a) - parseInt(b));
+
+            for (const itemId of sortedItemIds) {
+                const editor = quillEditors[itemId];
+                if (editor) {
+                    const html = editor.root.innerHTML;
+                    const text = editor.getText().trim();
+
+                    if (!text || text.length === 0 || html === '<p><br></p>') {
+                        hasEmptyDescription = true;
+                        break;
+                    } else {
+                        descriptions.push(html);
+                    }
+                }
+            }
+
+            if (hasEmptyDescription) {
+                showAlert('Please fill in all description items', 'error');
+                return;
+            }
+
+            if (descriptions.length === 0) {
+                showAlert('Please add at least one description item', 'error');
+                return;
+            }
+
+            // Prepare data
+            const data = {
+                id: id,
+                service_type: document.getElementById('serviceType').value,
+                heading: heading,
+                price_per_sqft: parseFloat(pricePerSqFt),
+                unit: unit,
+                descriptions: descriptions
+            };
+
+            try {
+                const response = await fetch('api/update_scope_description.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Work scope description updated successfully!', 'success');
+
+                    // Reset button to save mode
+                    const saveButton = document.querySelector('.btn-success');
+                    saveButton.textContent = '💾 Save Work Scope';
+                    saveButton.onclick = saveWorkScope;
+
+                    resetForm();
+                    loadSavedScopes();
+                } else {
+                    showAlert(result.message || 'Failed to update work scope description', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('An error occurred while updating', 'error');
+            }
+        }
+
+        // Delete scope
+        async function deleteScope(id) {
+            if (!confirm('Are you sure you want to delete this work scope description?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('api/delete_scope_description.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ id: id })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert('Work scope description deleted successfully', 'success');
+                    loadSavedScopes();
+                } else {
+                    showAlert(result.message || 'Failed to delete work scope description', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('An error occurred while deleting', 'error');
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertContainer.appendChild(alert);
+
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize first Quill editor
+            initializeQuillEditor(1);
+
+            // Load saved scopes
+            loadSavedScopes();
+        });
+    </script>
+</body>
+
+</html>
+```

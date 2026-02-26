@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation Builder - ArchiQuote</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Container -->
+        <div id="sidebar-container" class="sidebar-container">
+            <!-- Sidebar content will be loaded here -->
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">New Quotation</h1>
+                <div class="breadcrumbs">
+                    <span>Dashboard</span> / <span>Quotation Builder</span> / <span>New</span>
+                </div>
+            </header>
+
+            <div class="tabs-wrapper">
+                <div class="tabs-header">
+                    <button class="tab-btn active" onclick="switchTab('personal-info')">Personal Information</button>
+                    <button class="tab-btn" onclick="switchTab('scope-work')">Scope of Work</button>
+                    <button class="tab-btn" onclick="switchTab('consultancy-fees')">Consultancy Fees</button>
+                    <button class="tab-btn" onclick="switchTab('payment-stages')">Payment Stages</button>
+                    <button class="tab-btn" onclick="switchTab('final-preview'); generateFinalPreview();">Final
+                        Preview</button>
+                </div>
+
+                <!-- Personal Information Tab -->
+                <div id="personal-info" class="tab-content active">
+                    <div class="personal-info-container">
+                        <!-- Left Side: Form -->
+                        <form class="form-section">
+                            <div class="form-grid">
+
+                                <!-- Ref & Date -->
+                                <div class="form-group">
+                                    <label class="form-label">Reference No.</label>
+                                    <input type="text" class="form-control" id="input-ref" placeholder="AH/2026/02/001"
+                                        value="AH/2026/02/001" oninput="updatePreview()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Date</label>
+                                    <input type="date" class="form-control" id="input-date" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Client Type Toggle -->
+                                <div class="full-width">
+                                    <label class="form-label" style="display:block; margin-bottom:0.5rem">Client
+                                        Type</label>
+                                    <div class="client-type-switch">
+                                        <div class="switch-option active" id="type-individual"
+                                            onclick="setClientType('individual'); updatePreviewLabels();">Individual
+                                        </div>
+                                        <div class="switch-option" id="type-company"
+                                            onclick="setClientType('company'); updatePreviewLabels();">
+                                            Company / Agreement</div>
+                                    </div>
+                                </div>
+
+                                <!-- Client Name / Company -->
+                                <div class="form-group">
+                                    <label class="form-label" id="client-label">Client Name</label>
+                                    <input type="text" class="form-control" id="input-client"
+                                        placeholder="Enter full name" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Father's Name / Rep -->
+                                <div class="form-group">
+                                    <label class="form-label" id="secondary-label">Father's Name</label>
+                                    <input type="text" class="form-control" id="input-father"
+                                        placeholder="Enter father's name" oninput="updatePreview()">
+                                </div>
+
+                                <!-- GST No. (Hidden by default, shown for Company) -->
+                                <div class="form-group" id="gst-group" style="display: none;">
+                                    <label class="form-label">GST No.</label>
+                                    <input type="text" class="form-control" id="input-gst"
+                                        placeholder="Enter GST Number" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Contacts -->
+                                <div class="form-group">
+                                    <label class="form-label">Mobile No.</label>
+                                    <input type="tel" class="form-control" id="input-mobile"
+                                        placeholder="+91 00000 00000" oninput="updatePreview()">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Email ID</label>
+                                    <input type="email" class="form-control" id="input-email"
+                                        placeholder="email@example.com" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Addresses -->
+                                <div class="form-group full-width">
+                                    <label class="form-label">Permanent Address</label>
+                                    <input type="text" class="form-control" id="input-perm-addr"
+                                        placeholder="Enter permanent address" oninput="updatePreview()">
+                                </div>
+                                <div class="form-group full-width">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                        <label class="form-label" style="margin-bottom: 0;">Site Address</label>
+                                        <div style="display: flex; align-items: center; gap: 5px;">
+                                            <input type="checkbox" id="copy-addr-checkbox" style="cursor: pointer;"
+                                                onchange="copyPermanentAddress()">
+                                            <label for="copy-addr-checkbox"
+                                                style="font-size: 0.85rem; cursor: pointer; color: var(--text-secondary);">Same
+                                                as Permanent Address</label>
+                                        </div>
+                                    </div>
+                                    <input type="text" class="form-control" id="input-site-addr"
+                                        placeholder="Enter site location address" oninput="updatePreview()">
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label class="form-label">Subject</label>
+                                    <input type="text" class="form-control" id="input-subject"
+                                        placeholder="Re: Architectural Consultancy for..."
+                                        value="Quotation for Architectural Services" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Project -->
+                                <div class="form-group full-width">
+                                    <label class="form-label">Project</label>
+                                    <input type="text" class="form-control" id="input-project"
+                                        placeholder="Enter project name or details" oninput="updatePreview()">
+                                </div>
+
+                                <!-- Scope of Work (Field) -->
+                                <div class="form-group full-width">
+                                    <label class="form-label">Scope of Work</label>
+                                    <input type="text" class="form-control" id="input-scope"
+                                        placeholder="Brief textual scope (e.g., Design Only)" oninput="updatePreview()">
+                                </div>
+
+                                <div class="full-width">
+                                    <button type="button" class="btn-primary" onclick="switchTab('scope-work')">Next:
+                                        Scope
+                                        of Work</button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Right Side: Preview -->
+                        <div class="preview-section">
+                            <div class="preview-header">Preview</div>
+
+                            <!-- Using unique class names inspired by sandbox concept -->
+                            <div class="unique-preview-paper">
+                                <div class="unique-preview-header">
+                                    <div class="unique-logo-text">
+                                        <div style="display:flex; align-items:center; justify-content:flex-end;">
+                                            <img src="ahive-logo.png" alt="ArchitectsHive" class="unique-logo-img">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Info Groups -->
+                                <div class="unique-info-row">
+                                    <div class="unique-label" style="font-style: italic;">Ref. No.:</div>
+                                    <div class="unique-value" id="prev-ref">AH/2026/02/001
+                                    </div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label" style="font-style: italic;">Date:</div>
+                                    <div class="unique-value" id="prev-date"></div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label" id="prev-lbl-client">Client:</div>
+                                    <div class="unique-value" id="prev-client"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label" id="prev-lbl-father">Father’s Name:</div>
+                                    <div class="unique-value" id="prev-father"></div>
+                                </div>
+                                <div class="unique-info-row" id="prev-gst-row" style="display: none;">
+                                    <div class="unique-label">GST No.:</div>
+                                    <div class="unique-value" id="prev-gst"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Permanent Address:</div>
+                                    <div class="unique-value" id="prev-perm-addr"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Site Address:</div>
+                                    <div class="unique-value" id="prev-site-addr"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Mobile No.:</div>
+                                    <div class="unique-value" id="prev-mobile"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Email id:</div>
+                                    <div class="unique-value unique-email-link" id="prev-email"></div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Subject:</div>
+                                    <div class="unique-value" id="prev-subject">Quotation for Architectural Services
+                                    </div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Project:</div>
+                                    <div class="unique-value" id="prev-project"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Scope of Work:</div>
+                                    <div class="unique-value" id="prev-scope"></div>
+                                </div>
+
+                                <!-- Footer (Pushed to bottom by CSS margin-top: auto) -->
+                                <div class="unique-page-footer">
+                                    <div class="unique-footer-left">
+                                        P a g e | 1
+                                    </div>
+                                    <div class="unique-footer-right">
+                                        F-52, First Floor, Near Gurudwara, Madhu Vihar,<br>
+                                        I. P. Extension, Delhi-110092 Phone: 9958600397, 7503477154<br>
+                                        E-Mail: <a
+                                            href="mailto:contact@architectshive.com">contact@architectshive.com</a>
+                                        Website: <a href="https://www.architectshive.com"
+                                            target="_blank">www.architectshive.com</a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scope of Work Tab -->
+                <div id="scope-work" class="tab-content">
+                    <div class="scope-work-container">
+                        <!-- Left Side: Form & Plan Viewer -->
+                        <div class="scope-left-section">
+                            <form class="form-section">
+                                <div class="form-grid">
+                                    <div class="form-group full-width">
+                                        <label class="form-label">Select Plan</label>
+                                        <select class="form-control" id="plan-select">
+                                            <option value="">-- Select a Plan --</option>
+                                            <option value="architectural_plan_upto_500_sqft.php">Architectural Plan
+                                                (Upto 500
+                                                sqft)</option>
+                                            <option value="architectural_plan_between_501_to_1000_sqft.php">
+                                                Architectural Plan
+                                                (501 - 1000 sqft)</option>
+                                            <option value="architectural_plan_between_1001_to_1500_sqft.php">
+                                                Architectural Plan
+                                                (1001 - 1500 sqft)</option>
+                                            <option value="architectural_plan_between_1501_to_2000_sqft.php">
+                                                Architectural Plan
+                                                (1501 - 2000 sqft)</option>
+                                            <option value="architectural_plan_between_2001_to_2500_sqft.php">
+                                                Architectural Plan
+                                                (2001 - 2500 sqft)</option>
+                                            <option value="architectural_plan_between_2501_to_3000_sqft.php">
+                                                Architectural Plan
+                                                (2501 - 3000 sqft)</option>
+                                            <option value="architectural_plan_between_3001_to_3500_sqft.php">
+                                                Architectural Plan
+                                                (3001 - 3500 sqft)</option>
+                                            <option value="architectural_plan_between_3501_to_4000_sqft.php">
+                                                Architectural Plan
+                                                (3501 - 4000 sqft)</option>
+                                            <option value="architectural_plan_between_4001_to_4500_sqft.php">
+                                                Architectural Plan
+                                                (4001 - 4500 sqft)</option>
+                                            <option value="architectural_plan_between_4501_to_5000_sqft.php">
+                                                Architectural Plan
+                                                (4501 - 5000 sqft)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group full-width">
+                                        <label class="form-label">Paste your plan link here</label>
+                                        <input type="text" class="form-control" id="plan-link-input"
+                                            placeholder="Paste external plan URL">
+                                    </div>
+
+                                    <div class="full-width" style="display:flex; gap:10px;">
+                                        <button type="button" class="btn-primary" onclick="switchTab('personal-info')"
+                                            style="background-color: transparent; color: var(--text-secondary); border: 1px solid var(--border-color);">Back</button>
+                                        <!-- Future buttons will go here -->
+                                    </div>
+                                </div>
+                            </form>
+
+                            <!-- Plan Viewer & Summary -->
+                            <div id="plan-viewer-container"
+                                style="display:none; margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+                                <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Plan Configuration</h3>
+
+                                <!-- Iframe for the Plan File -->
+                                <div
+                                    style="border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; height: 600px; position: relative;">
+                                    <iframe id="plan-iframe" style="width: 100%; height: 100%; border: none;"
+                                        src=""></iframe>
+                                </div>
+
+                                <!-- Quote Summary -->
+                                <div id="quote-summary-section"
+                                    style="margin-top: 2rem; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+                                    <h3
+                                        style="margin-bottom: 1.5rem; font-size: 1.1rem; display: flex; align-items: center; gap: 10px;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-receipt">
+                                            <path
+                                                d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                                            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                                            <path d="M12 17V7" />
+                                        </svg>
+                                        Quotation Summary
+                                    </h3>
+
+                                    <table style="width: 100%; border-collapse: collapse; font-size: 0.95rem;">
+                                        <thead>
+                                            <tr style="border-bottom: 2px solid var(--border-color);">
+                                                <th
+                                                    style="text-align: left; padding: 10px; color: var(--text-secondary); width: 70%;">
+                                                    Description</th>
+                                                <th
+                                                    style="text-align: right; padding: 10px; color: var(--text-secondary);">
+                                                    Amount (₹)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="summary-items">
+                                            <!-- Items will be injected here -->
+                                        </tbody>
+                                        <tfoot>
+                                            <tr style="border-top: 2px solid var(--border-color); font-weight: 700;">
+                                                <td style="padding: 15px 10px; text-align: right;">Total Estimate</td>
+                                                <td style="padding: 15px 10px; text-align: right; color: var(--primary-color); font-size: 1.1rem;"
+                                                    id="summary-total">₹0.00</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+
+                                    <div style="margin-top: 1.5rem; text-align: right;">
+                                        <button type="button" class="btn-primary"
+                                            onclick="switchTab('consultancy-fees')">Next</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Preview -->
+                        <div class="preview-section">
+                            <div class="preview-header">Preview</div>
+
+                            <!-- Using unique class names inspired by sandbox concept -->
+                            <div class="unique-preview-paper">
+                                <div class="unique-preview-header">
+                                    <div class="unique-logo-text">
+                                        <div style="display:flex; align-items:center; justify-content:flex-end;">
+                                            <img src="ahive-logo.png" alt="ArchitectsHive" class="unique-logo-img">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Info Groups (Same as Tab 1) -->
+                                <div class="unique-info-row">
+                                    <div class="unique-label" style="font-style: italic;">Ref. No.:</div>
+                                    <div class="unique-value" id="prev-ref-scope">AH/2026/02/001</div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label" style="font-style: italic;">Date:</div>
+                                    <div class="unique-value" id="prev-date-scope"></div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label" id="prev-lbl-client-scope">Client:</div>
+                                    <div class="unique-value" id="prev-client-scope"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label" id="prev-lbl-father-scope">Father's Name:</div>
+                                    <div class="unique-value" id="prev-father-scope"></div>
+                                </div>
+                                <div class="unique-info-row" id="prev-gst-scope-row" style="display: none;">
+                                    <div class="unique-label">GST No.:</div>
+                                    <div class="unique-value" id="prev-gst-scope"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Permanent Address:</div>
+                                    <div class="unique-value" id="prev-perm-addr-scope"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Site Address:</div>
+                                    <div class="unique-value" id="prev-site-addr-scope"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Mobile No.:</div>
+                                    <div class="unique-value" id="prev-mobile-scope"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Email id:</div>
+                                    <div class="unique-value unique-email-link" id="prev-email-scope"></div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Subject:</div>
+                                    <div class="unique-value" id="prev-subject-scope">Quotation for Architectural
+                                        Services
+                                    </div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Project:</div>
+                                    <div class="unique-value" id="prev-project-scope"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Scope of Work:</div>
+                                    <div class="unique-value" id="prev-scope-scope"></div>
+                                </div>
+
+                                <!-- Services Section (Dynamic) -->
+                                <div id="services-section-scope" style="display: none; margin-top: 20px;">
+                                    <div class="unique-spacer-md"></div>
+
+                                    <div
+                                        style="font-weight: 700; font-size: 12.5pt; margin-bottom: 10px; text-decoration: underline;">
+                                        Services by M/S ArchitectsHive:
+                                    </div>
+
+                                    <div id="services-list-scope" style="margin-left: 20px; line-height: 1.6;">
+                                        <!-- Service items will be dynamically inserted here -->
+                                    </div>
+                                </div>
+
+                                <!-- Footer (Pushed to bottom by CSS margin-top: auto) -->
+                                <div class="unique-page-footer">
+                                    <div class="unique-footer-left">
+                                        P a g e | 1
+                                    </div>
+                                    <div class="unique-footer-right">
+                                        F-52, First Floor, Near Gurudwara, Madhu Vihar,<br>
+                                        I. P. Extension, Delhi-110092 Phone: 9958600397, 7503477154<br>
+                                        E-Mail: <a
+                                            href="mailto:contact@architectshive.com">contact@architectshive.com</a>
+                                        Website: <a href="https://www.architectshive.com"
+                                            target="_blank">www.architectshive.com</a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consultancy Fees and Note Tab -->
+                <div id="consultancy-fees" class="tab-content">
+                    <div class="consultancy-fees-container">
+                        <!-- Left Side: Form & Content -->
+                        <div class="consultancy-left-section">
+                            <h2
+                                style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--text-primary);">
+                                Consultancy Fees
+                            </h2>
+
+                            <div class="form-card">
+                                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                                    Configure consultancy fees and add notes for this quotation.
+                                </p>
+
+                                <!-- Notes Configuration Section -->
+                                <div id="notes-config" style="margin-bottom: 2rem;">
+                                    <h3
+                                        style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">
+                                        Notes
+                                    </h3>
+                                    <div
+                                        style="background: #f9fafb; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px;">
+                                        <div class="notes-checkbox-group"
+                                            style="display: flex; flex-direction: column; gap: 10px;">
+                                            <div class="note-group"
+                                                style="display: flex; gap: 10px; align-items: flex-start;">
+                                                <input type="checkbox" class="note-checkbox" checked
+                                                    style="margin-top: 10px; cursor: pointer;">
+                                                <textarea class="note-text form-control" rows="2"
+                                                    style="font-size: 0.95rem; resize: vertical; min-height: 2.5rem; width: 100%;">Overall Architectural changes shall be in the scope of M/S ArchitectsHive, if any.</textarea>
+                                            </div>
+                                            <div class="note-group"
+                                                style="display: flex; gap: 10px; align-items: flex-start;">
+                                                <input type="checkbox" class="note-checkbox" checked
+                                                    style="margin-top: 10px; cursor: pointer;">
+                                                <textarea class="note-text form-control" rows="2"
+                                                    style="font-size: 0.95rem; resize: vertical; min-height: 2.5rem; width: 100%;">Only PDF (Soft Copy) shall be shared via Mail or Whatsapp to reduce the usage of paper and to save the environment.</textarea>
+                                            </div>
+                                            <div class="note-group"
+                                                style="display: flex; gap: 10px; align-items: flex-start;">
+                                                <input type="checkbox" class="note-checkbox" checked
+                                                    style="margin-top: 10px; cursor: pointer;">
+                                                <textarea class="note-text form-control" rows="2"
+                                                    style="font-size: 0.95rem; resize: vertical; min-height: 2.5rem; width: 100%;">Drawings shall be provided in Feet Inches as per the accurate measurement’s oversite.</textarea>
+                                            </div>
+                                            <div class="note-group"
+                                                style="display: flex; gap: 10px; align-items: flex-start;">
+                                                <input type="checkbox" class="note-checkbox" checked
+                                                    style="margin-top: 10px; cursor: pointer;">
+                                                <textarea class="note-text form-control" rows="2"
+                                                    style="font-size: 0.95rem; resize: vertical; min-height: 2.5rem; width: 100%;">M/S ArchitectsHive shall work under the trademark for M/s. Arya Enterprises.</textarea>
+                                            </div>
+
+                                            <div class="note-group"
+                                                style="display: flex; gap: 10px; align-items: flex-start;">
+                                                <input type="checkbox" class="note-checkbox"
+                                                    style="margin-top: 10px; cursor: pointer;">
+                                                <textarea class="note-text form-control" rows="2"
+                                                    style="font-size: 0.95rem; resize: vertical; min-height: 2.5rem; width: 100%;">Test Point 5 (Temporary)</textarea>
+                                            </div>
+                                            <div class="note-group"
+                                                style="display: flex; gap: 10px; align-items: flex-start;">
+                                                <input type="checkbox" class="note-checkbox"
+                                                    style="margin-top: 10px; cursor: pointer;">
+                                                <textarea class="note-text form-control" rows="2"
+                                                    style="font-size: 0.95rem; resize: vertical; min-height: 2.5rem; width: 100%;">Test Point 6 (Temporary)</textarea>
+                                            </div>
+                                            <div class="note-group"
+                                                style="display: flex; gap: 10px; align-items: flex-start;">
+                                                <input type="checkbox" class="note-checkbox"
+                                                    style="margin-top: 10px; cursor: pointer;">
+                                                <textarea class="note-text form-control" rows="2"
+                                                    style="font-size: 0.95rem; resize: vertical; min-height: 2.5rem; width: 100%;">Test Point 7 (Temporary)</textarea>
+                                            </div>
+                                            <div class="note-group"
+                                                style="display: flex; gap: 10px; align-items: flex-start;">
+                                                <input type="checkbox" class="note-checkbox"
+                                                    style="margin-top: 10px; cursor: pointer;">
+                                                <textarea class="note-text form-control" rows="2"
+                                                    style="font-size: 0.95rem; resize: vertical; min-height: 2.5rem; width: 100%;">Test Point 8 (Temporary)</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Pricing Display -->
+                                <!-- Account Configuration Section -->
+                                <div id="account-config" style="margin-bottom: 2rem;">
+                                    <h3
+                                        style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">
+                                        Choose Account
+                                    </h3>
+                                    <div
+                                        style="background: #f9fafb; border: 1px solid var(--border-color); border-radius: 8px; padding: 15px;">
+                                        <!-- Account Type Toggle -->
+                                        <div class="client-type-switch" style="margin-bottom: 15px;">
+                                            <div class="switch-option active" id="acc-saving"
+                                                onclick="setAccountType('saving')">Saving</div>
+                                            <div class="switch-option" id="acc-current"
+                                                onclick="setAccountType('current')">Current</div>
+                                        </div>
+                                        <input type="hidden" id="accountTypeInput" value="saving">
+
+                                        <!-- Account Details Display (Left Side) -->
+                                        <div id="account-details-left"
+                                            style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; padding-top: 10px; border-top: 1px solid #e2e8f0;">
+                                            <!-- Details will be injected here by JS -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="pricing-display" style="margin-top: 1rem;">
+                                    <h3
+                                        style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary);">
+                                        Selected Plan Details
+                                    </h3>
+
+                                    <div
+                                        style="background: #fff; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
+                                        <table style="width: 100%; border-collapse: collapse;">
+                                            <thead>
+                                                <tr style="background: var(--primary-color); color: white;">
+                                                    <th style="padding: 12px; text-align: left; font-weight: 600;">
+                                                        Description</th>
+                                                    <th style="padding: 12px; text-align: right; font-weight: 600;">Area
+                                                        (Sq.Ft)</th>
+                                                    <th style="padding: 12px; text-align: right; font-weight: 600;">
+                                                        Amount (₹)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="pricing-table-body">
+                                                <tr>
+                                                    <td colspan="3"
+                                                        style="padding: 20px; text-align: center; color: var(--text-secondary);">
+                                                        Select a plan to view pricing details
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- Discount Configuration -->
+                                    <div
+                                        style="margin-top: 15px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+                                        <div
+                                            style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                            <input type="checkbox" id="apply-discount" style="cursor: pointer;"
+                                                onchange="updateFeesPreview()">
+                                            <label for="apply-discount"
+                                                style="font-weight: 600; color: var(--text-primary); cursor: pointer; user-select: none;">Apply
+                                                Discount</label>
+                                        </div>
+                                        <div id="discount-inputs"
+                                            style="display: none; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                            <div>
+                                                <label
+                                                    style="display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px;">After
+                                                    Discount Price (Rs.)</label>
+                                                <input type="number" id="discount-price" class="form-control"
+                                                    placeholder="e.g. 750" oninput="updateFeesPreview()">
+                                            </div>
+                                            <div>
+                                                <label
+                                                    style="display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px;">Final
+                                                    Payable Fee (Rs.)</label>
+                                                <input type="number" id="final-fee" class="form-control"
+                                                    placeholder="e.g. 60000" oninput="updateFeesPreview()">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="full-width"
+                                        style="margin-top:20px; display:flex; justify-content:flex-end;">
+                                        <button type="button" class="btn-primary"
+                                            onclick="switchTab('payment-stages')">Next: Payment Stages</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Preview -->
+                        <div class="preview-section">
+                            <div class="unique-preview-paper">
+                                <!-- Header with Logo -->
+                                <div class="unique-preview-header">
+                                    <div class="unique-logo-text">
+                                        <div style="display:flex; align-items:center; justify-content:flex-end;">
+                                            <img src="ahive-logo.png" alt="ArchitectsHive" class="unique-logo-img">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label" style="font-style: italic;">Ref. No.:</div>
+                                    <div class="unique-value" id="prev-ref-fees">AH/2026/02/001</div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label" style="font-style: italic;">Date:</div>
+                                    <div class="unique-value" id="prev-date-fees"></div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label" id="prev-lbl-client-fees">Client:</div>
+                                    <div class="unique-value" id="prev-client-fees"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label" id="prev-lbl-father-fees">Father's Name:</div>
+                                    <div class="unique-value" id="prev-father-fees"></div>
+                                </div>
+                                <div class="unique-info-row" id="prev-gst-fees-row" style="display: none;">
+                                    <div class="unique-label">GST No.:</div>
+                                    <div class="unique-value" id="prev-gst-fees"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Permanent Address:</div>
+                                    <div class="unique-value" id="prev-perm-addr-fees"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Site Address:</div>
+                                    <div class="unique-value" id="prev-site-addr-fees"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Mobile No.:</div>
+                                    <div class="unique-value" id="prev-mobile-fees"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Email id:</div>
+                                    <div class="unique-value unique-email-link" id="prev-email-fees"></div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Subject:</div>
+                                    <div class="unique-value" id="prev-subject-fees">Quotation for Architectural
+                                        Services
+                                    </div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Project:</div>
+                                    <div class="unique-value" id="prev-project-fees"></div>
+                                </div>
+                                <div class="unique-info-row">
+                                    <div class="unique-label">Scope of Work:</div>
+                                    <div class="unique-value" id="prev-scope-fees"></div>
+                                </div>
+
+                                <!-- Scope of Work Section (from Tab 2) -->
+                                <div id="scope-section-fees" style="margin-top: 8px; display: none;">
+                                    <div
+                                        style="font-weight: 700; font-size: 12.5pt; margin-bottom: 6px; text-decoration: underline;">
+                                        Services by M/S ArchitectsHive:
+                                    </div>
+
+                                    <div id="services-list-fees" style="line-height: 1.35;">
+                                        <!-- Services will be dynamically inserted here from Tab 2 -->
+                                    </div>
+                                </div>
+
+                                <!-- Note Section (Dynamic Preview) -->
+                                <div id="preview-notes-section" style="margin-top: 8px; display: none;">
+                                    <div
+                                        style="font-weight: 700; font-size: 12.5pt; margin-bottom: 6px; text-decoration: underline;">
+                                        Notes:
+                                    </div>
+                                    <div id="preview-notes-list" style="line-height: 1.35;">
+                                        <!-- Selected notes will be dynamically inserted here -->
+                                    </div>
+                                </div>
+
+                                <!-- Spacer to push Page 1 footer to bottom -->
+                                <div style="flex: 1;"></div>
+
+                                <!-- Page 1 Footer -->
+                                <div class="unique-page-footer">
+                                    <div class="unique-footer-left">
+                                        P a g e | 1
+                                    </div>
+                                    <div class="unique-footer-right">
+                                        F-52, First Floor, Near Gurudwara, Madhu Vihar,<br>
+                                        I. P. Extension, Delhi-110092 Phone: 9958600397, 7503477154<br>
+                                        E-Mail: <a
+                                            href="mailto:contact@architectshive.com">contact@architectshive.com</a>
+                                        Website: <a href="https://www.architectshive.com"
+                                            target="_blank">www.architectshive.com</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- End of Page 1 -->
+
+                            <!-- Page 2 -->
+                            <div class="unique-preview-paper" style="margin-top: 30px;">
+                                <!-- Header Page 2 -->
+                                <div class="unique-preview-header">
+                                    <div class="unique-logo-text">
+                                        <div style="display:flex; align-items:center; justify-content:flex-end;">
+                                            <img src="ahive-logo.png" alt="ArchitectsHive" class="unique-logo-img">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="unique-spacer-md"></div>
+
+                                <!-- Consultancy Fees Content (Dynamic) -->
+                                <div id="fees-section" style="margin-top: 8px;">
+                                    <div
+                                        style="font-weight: 700; font-size: 12.5pt; margin-bottom: 6px; text-decoration: underline;">
+                                        Consultancy Fees:
+                                    </div>
+
+                                    <div id="fees-content" style="line-height: 1.35;">
+                                        <!-- Fees content will be dynamically inserted here -->
+                                    </div>
+                                </div>
+
+                                <!-- Spacer to push Page 2 footer to bottom -->
+                                <div style="flex: 1;"></div>
+
+                                <!-- Page 2 Footer -->
+                                <div class="unique-page-footer">
+                                    <div class="unique-footer-left">
+                                        P a g e | 2
+                                    </div>
+                                    <div class="unique-footer-right">
+                                        F-52, First Floor, Near Gurudwara, Madhu Vihar,<br>
+                                        I. P. Extension, Delhi-110092 Phone: 9958600397, 7503477154<br>
+                                        E-Mail: <a
+                                            href="mailto:contact@architectshive.com">contact@architectshive.com</a>
+                                        Website: <a href="https://www.architectshive.com"
+                                            target="_blank">www.architectshive.com</a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Stages Tab -->
+                <div id="payment-stages" class="tab-content">
+                    <div class="payment-stages-container" id="payment-stages-container">
+                        <!-- Left Side: Payment Stages Form -->
+                        <div class="payment-left-section" id="payment-left-col" style="flex: 1; min-width: 200px;">
+                            <h2 style="margin-bottom: 1.5rem; color: var(--text-primary);">Payment Stages</h2>
+
+                            <!-- Payment Stages List -->
+                            <div id="payment-stages-form">
+                                <!-- Stage 1 (Default) -->
+                                <div class="payment-stage-item" data-stage="1">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                        <h3 style="margin: 0; font-size: 1rem; color: var(--primary-color);">Stage 1
+                                        </h3>
+                                        <button type="button" class="btn-remove-stage" onclick="removePaymentStage(1)"
+                                            style="display: none;">Remove</button>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Stage Description</label>
+                                        <input type="text" class="form-control" id="stage-1-desc"
+                                            value="1st stage Payment" oninput="updatePaymentStagesPreview()">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Amount (Rs.)</label>
+                                        <input type="number" class="form-control" id="stage-1-amount" value="6000"
+                                            oninput="updatePaymentStagesPreview()">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Conditions/Milestones (one per line)</label>
+                                        <textarea class="form-control auto-expand-textarea" id="stage-1-conditions"
+                                            rows="15"
+                                            oninput="updatePaymentStagesPreview(); renderConditionsTiles(1); if(typeof renderDrawingsList === 'function') renderDrawingsList(); if(typeof updateDrawingsTablePreview === 'function') updateDrawingsTablePreview()">Advance</textarea>
+                                    </div>
+
+                                    <!-- Conditions as Draggable Tiles -->
+                                    <div class="form-group">
+                                        <label>Conditions Preview</label>
+                                        <div id="stage-1-conditions-tiles" class="conditions-tiles-container">
+                                            <!-- Tiles will be rendered here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Add Stage Button -->
+                            <button type="button" class="btn-primary" onclick="addPaymentStage()"
+                                style="width: 100%; margin-top: 15px;">
+                                + Add Another Stage
+                            </button>
+                        </div>
+
+                        <!-- Column Divider 1 -->
+                        <div class="column-divider" id="divider-1"></div>
+
+                        <!-- Middle Section: New Column -->
+                        <div class="payment-middle-section" id="payment-middle-col" style="flex: 1; min-width: 200px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <h2 style="margin: 0; color: var(--text-primary);">Drawings List</h2>
+                                <button type="button" class="btn-secondary" onclick="clearDrawingsList()"
+                                    style="padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.85rem;">
+                                    Clear All
+                                </button>
+                            </div>
+                            <!-- Drop Zone for Conditions -->
+                            <div id="payment-drawings-content" class="drawings-drop-zone"
+                                style="border: 2px dashed var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; background: #f8fafc; overflow-y: auto; max-height: calc(100vh - 250px); transition: all 0.2s ease;">
+                                <!-- Payment Stages Table will be rendered here -->
+                                <div id="drawings-list-container" style="font-size: 0.9rem;">
+                                    <div style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                        <p style="margin: 0 0 0.5rem 0; font-size: 0.95rem;">Drag conditions from
+                                            Payment Stages</p>
+                                        <p style="margin: 0; font-size: 0.85rem;">Drop them here to create drawing
+                                            sequence</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column Divider 2 -->
+                        <div class="column-divider" id="divider-2"></div>
+
+                        <!-- Right Side: Drawings Table Preview -->
+                        <div class="preview-section" id="payment-preview-col"
+                            style="flex: 1.2; min-width: 200px; border-left: 1px solid var(--border-color); padding: 2rem;">
+                            <div style="margin-bottom: 1.5rem;">
+                                <h2 style="margin: 0; color: var(--text-primary); font-size: 1.2rem;">Drawings Preview
+                                </h2>
+                                <p style="margin: 0.5rem 0 0 0; color: var(--text-secondary); font-size: 0.9rem;">
+                                    Auto-generated from Drawings List</p>
+                            </div>
+                            <div id="payment-stages-content" style="overflow-y: auto; max-height: calc(100vh - 300px);">
+                                <div style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+                                    <p>No drawings added yet. Start by dragging conditions to the Drawings List.</p>
+                                </div>
+                            </div>
+                            <!-- Next Step Button -->
+                            <div
+                                style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem; text-align: right;">
+                                <button type="button" class="btn btn-primary"
+                                    style="padding: 10px 24px; font-size: 1rem;"
+                                    onclick="switchTab('final-preview'); generateFinalPreview();">Final Preview
+                                    →</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Preview Tab -->
+                <div id="final-preview" class="tab-content">
+                    <div
+                        style="background: white; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); padding: 2rem; max-width: 900px; margin: 0 auto;">
+                        <div id="final-preview-container"
+                            style="font-family: 'Times New Roman', Times, serif; color: #000; line-height: 1.5;">
+                            <!-- Final Preview Content will be injected here via javascript -->
+                        </div>
+                        <div
+                            style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1rem; text-align: right; display: flex; justify-content: space-between;">
+                            <button type="button" class="btn btn-secondary" onclick="switchTab('payment-stages')">← Back
+                                to Payment Stages</button>
+                            <button type="button" class="btn btn-primary" style="padding: 10px 24px; font-size: 1rem;"
+                                onclick="exportQuotationToPDF()">Export to PDF</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ==================== Drawing Schedule Tab (Redesigned) ==================== -->
+
+
+        </main>
+    </div>
+
+    <!-- html2pdf.js for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script src="main.js"></script>
+    <script src="drawing_list.js"></script>
+    <script src="payment_logic.js"></script>
+    <script src="quotation_export.js"></script>
+</body>
+
+</html>

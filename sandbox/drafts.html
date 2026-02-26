@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation Drafts</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .drafts-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .drafts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .drafts-header h1 {
+            font-size: 1.75rem;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        .drafts-table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .drafts-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .drafts-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .drafts-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .drafts-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.95rem;
+        }
+
+        .drafts-table tbody tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-draft {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-sent {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8125rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .btn-view {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #5568d3;
+        }
+
+        .btn-download {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #059669;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--label-color);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--label-color);
+        }
+
+        .btn-back {
+            background: white;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-back:hover {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="drafts-container">
+        <div class="drafts-header">
+            <h1>📋 Quotation Drafts</h1>
+            <a href="index.html" class="btn btn-secondary">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Builder
+            </a>
+        </div>
+
+        <div class="drafts-table">
+            <div id="loadingState" class="loading">
+                <svg class="spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                    style="width: 48px; height: 48px; margin: 0 auto;">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                </svg>
+                <p style="margin-top: 1rem;">Loading quotations...</p>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <h3>No Quotations Found</h3>
+                <p>You haven't created any quotations yet.</p>
+                <a href="index.html" class="btn btn-primary" style="margin-top: 1rem;">Create New Quotation</a>
+            </div>
+
+            <div id="tableContainer" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Reference No.</th>
+                            <th>Client Name</th>
+                            <th>Date</th>
+                            <th>Service Type</th>
+                            <th>Status</th>
+                            <th>Files</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="quotationsTableBody">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script>
+        // Load quotations on page load
+        document.addEventListener('DOMContentLoaded', loadQuotations);
+
+        async function loadQuotations() {
+            try {
+                const response = await fetch('api/get_quotation.php');
+                const result = await response.json();
+
+                document.getElementById('loadingState').style.display = 'none';
+
+                if (result.success && result.data.length > 0) {
+                    displayQuotations(result.data);
+                } else {
+                    document.getElementById('emptyState').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading quotations:', error);
+                document.getElementById('loadingState').style.display = 'none';
+                showNotification('Error', 'Failed to load quotations', 'error');
+            }
+        }
+
+        function displayQuotations(quotations) {
+            const tbody = document.getElementById('quotationsTableBody');
+            tbody.innerHTML = '';
+
+            quotations.forEach(quotation => {
+                const row = document.createElement('tr');
+
+                const statusClass = `status-${quotation.status}`;
+                const formattedDate = new Date(quotation.date).toLocaleDateString('en-GB');
+
+                row.innerHTML = `
+                    <td><strong>${quotation.reference_number}</strong></td>
+                    <td>${quotation.client_name}</td>
+                    <td>${formattedDate}</td>
+                    <td>${quotation.service_type}</td>
+                    <td><span class="status-badge ${statusClass}">${quotation.status}</span></td>
+                    <td>
+                        <button class="btn-small btn-download" onclick="downloadFiles(${quotation.id})">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Files
+                        </button>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-small btn-view" onclick="editQuotation(${quotation.id})" style="background: #f59e0b;">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                Edit
+                            </button>
+                            <button class="btn-small btn-view" onclick="viewQuotation(${quotation.id})">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                View
+                            </button>
+                            <button class="btn-small btn-delete" onclick="deleteQuotation(${quotation.id}, '${quotation.reference_number}')">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width: 14px; height: 14px;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('tableContainer').style.display = 'block';
+        }
+
+        function editQuotation(id) {
+            // Redirect to main page with quotation ID in edit mode
+            window.location.href = `index.html?edit=${id}`;
+        }
+
+        async function viewQuotation(id) {
+            try {
+                // Fetch quotation data to get the latest PDF file
+                const response = await fetch(`api/get_quotation.php?id=${id}`);
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.message || 'Failed to load quotation');
+                }
+
+                const quotation = result.data;
+
+                // Find the latest PDF file
+                if (quotation.files && quotation.files.length > 0) {
+                    const pdfFile = quotation.files.find(file => file.type === 'pdf');
+
+                    if (pdfFile) {
+                        // Open PDF in new tab
+                        window.open(pdfFile.path, '_blank');
+                    } else {
+                        showNotification('Info', 'No PDF file found for this quotation', 'info');
+                    }
+                } else {
+                    showNotification('Info', 'No files found. Please generate PDF first.', 'info');
+                }
+            } catch (error) {
+                console.error('Error viewing quotation:', error);
+                showNotification('Error', error.message, 'error');
+            }
+        }
+
+        async function downloadFiles(id) {
+            try {
+                const response = await fetch(`api/get_quotation.php?id=${id}`);
+                const result = await response.json();
+
+                if (result.success && result.data.files && result.data.files.length > 0) {
+                    result.data.files.forEach(file => {
+                        const a = document.createElement('a');
+                        a.href = file.path;
+                        a.download = file.name;
+                        a.click();
+                    });
+                    showNotification('Success', 'Files downloaded successfully!', 'success');
+                } else {
+                    showNotification('Info', 'No files found for this quotation', 'info');
+                }
+            } catch (error) {
+                console.error('Error downloading files:', error);
+                showNotification('Error', 'Failed to download files', 'error');
+            }
+        }
+
+        async function deleteQuotation(id, refNumber) {
+            if (!confirm(`Are you sure you want to delete quotation ${refNumber}?\n\nThis will also delete all associated files.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`api/delete_quotation.php?id=${id}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification('Success', 'Quotation deleted successfully!', 'success');
+                    loadQuotations(); // Reload the list
+                } else {
+                    throw new Error(result.message || 'Failed to delete quotation');
+                }
+            } catch (error) {
+                console.error('Error deleting quotation:', error);
+                showNotification('Error', error.message, 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

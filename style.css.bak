@@ -1,0 +1,572 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary-color: #6366f1;
+    /* Indigo 500 */
+    --primary-hover: #4f46e5;
+    --background-color: #f8fafc;
+    /* Slate 50 */
+    --surface-color: #ffffff;
+    --text-primary: #1e293b;
+    /* Slate 800 */
+    --text-secondary: #64748b;
+    /* Slate 500 */
+    --border-color: #e2e8f0;
+    /* Slate 200 */
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+
+    --sidebar-width: 260px;
+    --header-height: 70px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Layout */
+.app-container {
+    display: flex;
+    height: 100vh;
+}
+
+/* Sidebar */
+.sidebar-container {
+    width: var(--sidebar-width);
+    background-color: var(--surface-color);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    height: 100%;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2.5rem;
+    padding: 0 0.5rem;
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--primary-color), #818cf8);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.logo-section h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+}
+
+.nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
+    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.nav-item:hover {
+    background-color: #f1f5f9;
+    color: var(--text-primary);
+}
+
+.nav-item.active {
+    background-color: #e0e7ff;
+    /* Indigo 100 */
+    color: var(--primary-color);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1rem;
+    border-top: 1px solid var(--border-color);
+    margin-top: auto;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    background-color: #e2e8f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.user-info .name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.user-info .role {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem 3rem;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-size: 1.875rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.breadcrumbs {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+/* Tabs */
+.tabs-wrapper {
+    background-color: var(--surface-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+}
+
+.tabs-header {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 1.5rem;
+    background-color: #fff;
+}
+
+.tab-btn {
+    padding: 1.25rem 1.5rem;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s ease;
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--primary-color);
+}
+
+.tab-content {
+    display: none;
+    padding: 2rem;
+    animation: fadeIn 0.3s ease;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Form Styles */
+.form-section {
+    max-width: 900px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem 2rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.form-control {
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    font-family: inherit;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.toggle-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.client-type-switch {
+    display: flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    width: fit-content;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--border-color);
+}
+
+.switch-option {
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    user-select: none;
+    color: var(--text-secondary);
+}
+
+.switch-option.active {
+    background: #fff;
+    color: var(--primary-color);
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+}
+
+input[type="radio"] {
+    display: none;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 2rem;
+    transition: background-color 0.2s;
+    justify-self: start;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Split Layout for Personal Info */
+.personal-info-container {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+}
+
+.form-section {
+    flex: 1;
+    /* Left side takes available space */
+    max-width: 60%;
+}
+
+.preview-section {
+    flex: 1;
+    border-left: 1px solid var(--border-color);
+    padding-left: 40px;
+}
+
+/* Preview Content Styling */
+.preview-header {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.preview-paper {
+    background: white;
+    padding: 0;
+    /* The image shows it looks just like text on the right, essentially. */
+    font-family: 'Times New Roman', Times, serif;
+}
+
+.preview-logo {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 40px;
+}
+
+.preview-logo img {
+    height: 50px;
+}
+
+/* For the logo placeholder text if image missing */
+.preview-logo-text {
+    text-align: right;
+}
+
+.preview-logo-text h2 {
+    color: #B91C1C;
+    /* Redish */
+    font-size: 1.5rem;
+    margin: 0;
+    line-height: 1;
+}
+
+.preview-logo-text small {
+    display: block;
+    color: #333;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+}
+
+.preview-row {
+    display: flex;
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    color: #000;
+}
+
+.preview-label {
+    width: 180px;
+    font-weight: 700;
+    color: #0f172a;
+    /* Dark almost black */
+    flex-shrink: 0;
+}
+
+.preview-value {
+    flex: 1;
+    color: #334155;
+    word-break: break-word;
+}
+
+.preview-value.email-link {
+    color: blue;
+    text-decoration: underline;
+}
+
+@media (max-width: 1200px) {
+    .personal-info-container {
+        flex-direction: column;
+    }
+
+    .preview-section {
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+        padding-left: 0;
+        padding-top: 40px;
+        margin-top: 20px;
+        width: 100%;
+    }
+
+    .form-section {
+        max-width: 100%;
+    }
+}
+
+/* UNIQUE PDF PREVIEW STYLES */
+
+/* Page Container (mimics A4) */
+.unique-preview-paper {
+    width: 210mm;
+    min-height: 297mm;
+    background: white;
+    margin: 0 auto;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    font-family: 'Times New Roman', Times, serif;
+    color: #000;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 15mm 20mm;
+    /* Default A4 margins */
+}
+
+/* Header Section */
+.unique-preview-header {
+    display: flex;
+    justify-content: flex-end;
+    /* Logo on right */
+    margin-bottom: 30px;
+}
+
+.unique-logo-img {
+    height: 60px;
+}
+
+/* Client Info Rows mimicking the grid */
+.unique-info-row {
+    display: flex;
+    margin-bottom: 4px;
+    font-size: 11pt;
+    line-height: 1.4;
+}
+
+.unique-label {
+    width: 150px;
+    /* Fixed width for labels */
+    font-weight: 700;
+    color: #000;
+    flex-shrink: 0;
+}
+
+.unique-value {
+    flex: 1;
+    color: #000;
+    font-weight: 400;
+}
+
+/* Helper to highlight email links nicely in preview but keep text color black/blue */
+.unique-email-link {
+    color: blue;
+    text-decoration: underline;
+}
+
+/* Spacers */
+.unique-spacer-sm {
+    height: 10px;
+}
+
+.unique-spacer-md {
+    height: 20px;
+}
+
+.unique-spacer-lg {
+    height: 40px;
+}
+
+/* Typography Overrides */
+.unique-preview-paper h1,
+.unique-preview-paper h2,
+.unique-preview-paper h3,
+.unique-preview-paper p,
+.unique-preview-paper div,
+.unique-preview-paper span {
+    font-family: 'Times New Roman', Times, serif;
+}
+
+/* Footer Section */
+.unique-page-footer {
+    margin-top: auto;
+    /* Pushes to bottom */
+    border-top: 2px solid #b0b0b0;
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9pt;
+    color: #555;
+    line-height: 1.3;
+}
+
+.unique-footer-left {
+    /* Page Number area */
+}
+
+.unique-footer-right {
+    text-align: left;
+}
+
+.unique-footer-right a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+/* Responsive adjustments for smaller screens viewing the preview in browser */
+@media (max-width: 900px) {
+    .unique-preview-paper {
+        width: 100%;
+        min-height: auto;
+        padding: 20px;
+        height: auto;
+    }
+}
